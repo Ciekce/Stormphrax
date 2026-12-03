@@ -1021,7 +1021,7 @@ namespace stormphrax::search {
                 }
             }();
 
-            if ((!kRootNode || thread.search.rootDepth == 1) && !isLoss(bestScore) && (!kPvNode || !thread.datagen)) {
+            if (!kPvNode && !isLoss(bestScore)) {
                 const auto lmrDepth = [&] {
                     auto r = baseLmr;
                     r += curr.ttpv * lmrDepthTtpvScale();
@@ -1122,9 +1122,7 @@ namespace stormphrax::search {
                     && ttEntry.flag == TtFlag::kLowerBound
                 )
                 {
-                    extension = 1
-                              + (!kPvNode && !thread.datagen && !ttMoveNoisy && ttEntry.depth >= depth - 3
-                                 && curr.staticEval <= alpha - ldseDoubleExtMargin());
+                    extension = 1;
                 }
             }
 
