@@ -264,7 +264,6 @@ namespace stormphrax::tunable {
     SP_TUNABLE_PARAM(multicutFailFirmT, 503, 0, 1024, 51)
 
     SP_TUNABLE_PARAM(ldseMargin, 22, 10, 60, 3)
-    SP_TUNABLE_PARAM(ldseDoubleExtMargin, 39, 20, 80, 3)
 
     SP_TUNABLE_PARAM_CALLBACK(quietLmrBase, 78, 50, 120, 10, updateQuietLmrTable)
     SP_TUNABLE_PARAM_CALLBACK(quietLmrDivisor, 236, 100, 300, 20, updateQuietLmrTable)
