@@ -31,27 +31,13 @@ namespace stormphrax::eval {
     template <bool kCorrect>
     [[nodiscard]] Score adjustEval(
         const Position& pos,
-        const Optimism& optimism,
+        [[maybe_unused]] const Optimism& optimism,
         std::span<const u64> keyHistory,
         const CorrectionHistoryTable* corrhist,
         i32 eval,
         i32* corrDelta
     ) {
         using namespace tunable;
-
-        const auto bbs = pos.bbs();
-
-        const auto npMaterial = scalingValuePawn() * bbs.pawns().popcount()     //
-                              + scalingValueKnight() * bbs.knights().popcount() //
-                              + scalingValueBishop() * bbs.bishops().popcount() //
-                              + scalingValueRook() * bbs.rooks().popcount()     //
-                              + scalingValueQueen() * bbs.queens().popcount();
-
-        eval = (eval * (materialScalingBase() + npMaterial)
-                + optimism[pos.stm().idx()] * (optimismBase() + npMaterial * optimismMaterialScale() / 1024))
-             / 32768;
-
-        eval = eval * (200 - pos.halfmove()) / 200;
 
         if constexpr (kCorrect) {
             const auto correction = corrhist->correction(pos, keyHistory);
