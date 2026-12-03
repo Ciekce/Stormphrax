@@ -158,19 +158,6 @@ namespace stormphrax::tunable {
     SP_TUNABLE_PARAM_CALLBACK(seeValueRook, 646, 400, 1000, 30, updateSeeTables)
     SP_TUNABLE_PARAM_CALLBACK(seeValueQueen, 1289, 800, 1600, 40, updateSeeTables)
 
-    SP_TUNABLE_PARAM(scalingValuePawn, 48, 20, 200, 6)
-    SP_TUNABLE_PARAM(scalingValueKnight, 442, 300, 700, 25)
-    SP_TUNABLE_PARAM(scalingValueBishop, 461, 300, 700, 25)
-    SP_TUNABLE_PARAM(scalingValueRook, 637, 400, 1000, 30)
-    SP_TUNABLE_PARAM(scalingValueQueen, 1223, 800, 1600, 40)
-
-    SP_TUNABLE_PARAM(materialScalingBase, 26000, 10000, 40000, 1500)
-    SP_TUNABLE_PARAM(optimismBase, 2024, 0, 12000, 400)
-    SP_TUNABLE_PARAM(optimismMaterialScale, 1005, 0, 2048, 160)
-
-    SP_TUNABLE_PARAM(optimismStretch, 101, 50, 200, 12)
-    SP_TUNABLE_PARAM(optimismScale, 147, 75, 300, 16)
-
     SP_TUNABLE_PARAM(pawnCorrhistWeight, 173, 32, 384, 18)
     SP_TUNABLE_PARAM(nonPawnCorrhistWeight, 167, 32, 384, 18)
     SP_TUNABLE_PARAM(majorCorrhistWeight, 127, 32, 384, 18)
