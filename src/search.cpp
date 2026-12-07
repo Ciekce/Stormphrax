@@ -546,6 +546,8 @@ namespace stormphrax::search {
                     {
                         report(thread, elapsed());
                     }
+                } else if (depth >= kMaxDepth) {
+                    break;
                 }
 
                 if (hasStopped()) {
@@ -1766,18 +1768,27 @@ namespace stormphrax::search {
             return *m_threadData[0];
         }
 
+        const auto skipThread = [&](const ThreadData& thread) {
+            // if we received `go depth N`, avoid printing depth >N
+            return thread.pvMove().score == -kScoreInf || thread.pvMove().searchedDepth > m_maxDepth;
+        };
+
         // Thread selection logic ported from SF
 
         auto lowestRootScore = kScoreInf;
 
         for (const auto& thread : m_threadData) {
+            if (skipThread(*thread)) {
+                continue;
+            }
             const auto score = thread->pvMove().score;
-            if (score != -kScoreInf && score < lowestRootScore) {
+            if (score < lowestRootScore) {
                 lowestRootScore = score;
             }
         }
 
         const auto threadWeight = [&](const ThreadData& thread) {
+            assert(thread.pvMove().score != -kScoreInf);
             return (thread.pvMove().score - lowestRootScore + threadWeightScoreOffset()) * thread.depthCompleted;
         };
 
@@ -1788,9 +1799,10 @@ namespace stormphrax::search {
         };
 
         for (const auto& thread : m_threadData) {
-            if (thread->pvMove().score != -kScoreInf) {
-                bestMoveVotes(*thread) += threadWeight(*thread);
+            if (skipThread(*thread)) {
+                continue;
             }
+            bestMoveVotes(*thread) += threadWeight(*thread);
         }
 
         const auto* bestThread = m_threadData[0].get();
@@ -1807,11 +1819,13 @@ namespace stormphrax::search {
         for (usize threadIdx = 1; threadIdx < m_threadData.size(); ++threadIdx) {
             const auto* thread = m_threadData[threadIdx].get();
 
-            const auto rootScore = thread->pvMove().score;
-
-            if (rootScore == -kScoreInf) {
+            if (skipThread(*thread)) {
                 continue;
             }
+
+            const auto rootScore = thread->pvMove().score;
+
+            assert(rootScore != -kScoreInf);
 
             if (bestRootScore == -kScoreInf) {
                 acceptCandidateThread(thread);
@@ -1858,6 +1872,8 @@ namespace stormphrax::search {
                 continue;
             }
         }
+
+        assert(!skipThread(*bestThread));
 
         if (!g_opts.minimal) {
             println("info string Selected thread {}", bestThread->id);
