@@ -308,6 +308,8 @@ namespace stormphrax::tunable {
     SP_TUNABLE_PARAM(postLmrContPenaltyDepthScale, 307, 128, 512, 32)
     SP_TUNABLE_PARAM(postLmrContPenaltyOffset, 245, 0, 768, 64)
 
+    SP_TUNABLE_PARAM(fdsReductionThreshold, 2048, 512, 4096, 256)
+
     SP_TUNABLE_PARAM(maxButterflyHistory, 16334, 8192, 32768, 256)
     SP_TUNABLE_PARAM(maxPieceToHistory, 16220, 8192, 32768, 256)
     SP_TUNABLE_PARAM(maxConthist, 16443, 8192, 32768, 256)

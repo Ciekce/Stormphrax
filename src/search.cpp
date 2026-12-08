@@ -1151,8 +1151,7 @@ namespace stormphrax::search {
                     } else {
                         i32 history = 0;
 
-                        history +=
-                            thread.history.getButterfly(pos.stm(), pos.threats(), move) * lmrButterflyWeight();
+                        history += thread.history.getButterfly(pos.stm(), pos.threats(), move) * lmrButterflyWeight();
                         history += thread.history.getPieceTo(pos.threats(), moving, move) * lmrPieceToWeight();
 
                         history += getConthist(thread.conthist, ply, moving, move, 1) * lmrCont1Weight();
@@ -1230,8 +1229,7 @@ namespace stormphrax::search {
                 // unreduced zero-window search to check if this move can raise alpha
                 else if (!kPvNode || legalMoves > 1)
                 {
-                    // can't use std::clamp because newDepth can be <0
-                    const auto reduced = std::min(std::max(newDepth - (r > 2048), 1), newDepth);
+                    const auto reduced = std::min(std::max(newDepth - (r > fdsReductionThreshold()), 1), newDepth);
                     score = -search(
                         thread,
                         newPos,
