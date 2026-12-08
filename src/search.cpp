@@ -1145,40 +1145,40 @@ namespace stormphrax::search {
             } else {
                 auto newDepth = depth + extension - 1;
 
+                const auto lmrHistory = [&] {
+                    if (noisy) {
+                        return history;
+                    } else {
+                        i32 history = 0;
+
+                        history +=
+                            thread.history.getButterfly(pos.stm(), pos.threats(), move) * lmrButterflyWeight();
+                        history += thread.history.getPieceTo(pos.threats(), moving, move) * lmrPieceToWeight();
+
+                        history += getConthist(thread.conthist, ply, moving, move, 1) * lmrCont1Weight();
+                        history += getConthist(thread.conthist, ply, moving, move, 2) * lmrCont2Weight();
+                        history += getConthist(thread.conthist, ply, moving, move, 4) * lmrCont4Weight();
+                        history += getConthist(thread.conthist, ply, moving, move, 6) * lmrCont6Weight();
+
+                        return history / 1024;
+                    }
+                }();
+
+                auto r = baseLmr + lmrOffset();
+
+                r += !kPvNode * lmrNonPvReductionScale();
+                r -= curr.ttpv * lmrTtpvReductionScale();
+                r -= lmrHistory * (noisy ? lmrNoisyHistoryScale() : lmrQuietHistoryScale()) / 4096;
+                r -= improving * lmrImprovingReductionScale();
+                r -= givesCheck * lmrCheckReductionScale();
+                r += cutnode * lmrCutnodeReductionScale();
+                r += (curr.ttpv && ttHit && ttEntry.score <= alpha) * lmrTtpvFailLowReductionScale();
+                r += alphaRaises * lmrAlphaRaiseReductionScale();
+                r += ttMoveNoisy * lmrTtMoveNoisyReductionScale();
+                r -= complexity.value_or(0) * lmrComplexityScale() / 262144;
+                r -= legalMoves * lmrMoveCountReductionScale();
+
                 if (depth >= 2 && legalMoves >= 2 + kRootNode) {
-                    const auto lmrHistory = [&] {
-                        if (noisy) {
-                            return history;
-                        } else {
-                            i32 history = 0;
-
-                            history +=
-                                thread.history.getButterfly(pos.stm(), pos.threats(), move) * lmrButterflyWeight();
-                            history += thread.history.getPieceTo(pos.threats(), moving, move) * lmrPieceToWeight();
-
-                            history += getConthist(thread.conthist, ply, moving, move, 1) * lmrCont1Weight();
-                            history += getConthist(thread.conthist, ply, moving, move, 2) * lmrCont2Weight();
-                            history += getConthist(thread.conthist, ply, moving, move, 4) * lmrCont4Weight();
-                            history += getConthist(thread.conthist, ply, moving, move, 6) * lmrCont6Weight();
-
-                            return history / 1024;
-                        }
-                    }();
-
-                    auto r = baseLmr + lmrOffset();
-
-                    r += !kPvNode * lmrNonPvReductionScale();
-                    r -= curr.ttpv * lmrTtpvReductionScale();
-                    r -= lmrHistory * (noisy ? lmrNoisyHistoryScale() : lmrQuietHistoryScale()) / 4096;
-                    r -= improving * lmrImprovingReductionScale();
-                    r -= givesCheck * lmrCheckReductionScale();
-                    r += cutnode * lmrCutnodeReductionScale();
-                    r += (curr.ttpv && ttHit && ttEntry.score <= alpha) * lmrTtpvFailLowReductionScale();
-                    r += alphaRaises * lmrAlphaRaiseReductionScale();
-                    r += ttMoveNoisy * lmrTtMoveNoisyReductionScale();
-                    r -= complexity.value_or(0) * lmrComplexityScale() / 262144;
-                    r -= legalMoves * lmrMoveCountReductionScale();
-
                     // can't use std::clamp because newDepth can be <0
                     const auto reduced = std::min(std::max(newDepth - r / 1024, 1), newDepth) + kPvNode
                                        + (curr.ttpv && r < lmrTtpvExtThreshold());
@@ -1230,11 +1230,13 @@ namespace stormphrax::search {
                 // unreduced zero-window search to check if this move can raise alpha
                 else if (!kPvNode || legalMoves > 1)
                 {
+                    // can't use std::clamp because newDepth can be <0
+                    const auto reduced = std::min(std::max(newDepth - (r > 2048), 1), newDepth);
                     score = -search(
                         thread,
                         newPos,
                         curr.pv,
-                        newDepth,
+                        reduced,
                         ply + 1,
                         moveStackIdx + 1,
                         -alpha - 1,
