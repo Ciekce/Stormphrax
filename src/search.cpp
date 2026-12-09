@@ -1249,12 +1249,11 @@ namespace stormphrax::search {
                 //   - alpha was raised by a previous zero-window search,
                 // then do a full-window search to get the true score of this node
                 if (kPvNode && (legalMoves == 1 || score > alpha)) {
-                    auto pvDepth = newDepth;
-                    if (pvDepth <= 0 && move == ttMove) {
-                        pvDepth = 1;
+                    if (newDepth <= 0 && move == ttMove) {
+                        newDepth = 1;
                     }
                     score = -search<
-                        true>(thread, newPos, curr.pv, pvDepth, ply + 1, moveStackIdx + 1, -beta, -alpha, false);
+                        true>(thread, newPos, curr.pv, newDepth, ply + 1, moveStackIdx + 1, -beta, -alpha, false);
                 }
             }
 
