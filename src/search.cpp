@@ -855,7 +855,7 @@ namespace stormphrax::search {
             }
 
             if (depth <= 4 && std::abs(alpha) < 2000 && (!ttMove || ttMoveNoisy)
-                && curr.staticEval + razoringMargin() * depth <= alpha)
+                && curr.staticEval + razoringMargin() * depth + 100 * cutnode <= alpha)
             {
                 const auto score = qsearch(thread, pos, pv, ply, moveStackIdx, alpha, alpha + 1);
                 if (score <= alpha) {
