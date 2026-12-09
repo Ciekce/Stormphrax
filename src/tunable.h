@@ -280,6 +280,7 @@ namespace stormphrax::tunable {
     SP_TUNABLE_PARAM(lmrCont6Weight, 343, 0, 4096, 100)
 
     SP_TUNABLE_PARAM(lmrOffset, -37, -2048, 2048, 50)
+    SP_TUNABLE_PARAM(lmrTtMoveReductionScale, 1024, 256, 3072, 96)
     SP_TUNABLE_PARAM(lmrNonPvReductionScale, 1069, 256, 3072, 96)
     SP_TUNABLE_PARAM(lmrTtpvReductionScale, 1146, 256, 3072, 96)
     SP_TUNABLE_PARAM(lmrImprovingReductionScale, 1242, 256, 3072, 96)

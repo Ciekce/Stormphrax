@@ -1165,6 +1165,7 @@ namespace stormphrax::search {
 
                 auto r = baseLmr + lmrOffset();
 
+                r -= (move == ttMove) * lmrTtMoveReductionScale();
                 r += !kPvNode * lmrNonPvReductionScale();
                 r -= curr.ttpv * lmrTtpvReductionScale();
                 r -= lmrHistory * (noisy ? lmrNoisyHistoryScale() : lmrQuietHistoryScale()) / 4096;
