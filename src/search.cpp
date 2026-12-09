@@ -1176,6 +1176,7 @@ namespace stormphrax::search {
                 r += ttMoveNoisy * lmrTtMoveNoisyReductionScale();
                 r -= complexity.value_or(0) * lmrComplexityScale() / 262144;
                 r -= legalMoves * lmrMoveCountReductionScale();
+                r -= 1024 * (move == ttMove);
 
                 if (depth >= 2 && legalMoves >= 2 + kRootNode) {
                     // can't use std::clamp because newDepth can be <0
