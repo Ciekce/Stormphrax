@@ -811,7 +811,7 @@ namespace stormphrax::search {
             }
         }
 
-        const bool improving = [&] {
+        bool improving = [&] {
             if (inCheck) {
                 return false;
             }
@@ -822,7 +822,7 @@ namespace stormphrax::search {
                 return curr.staticEval > thread.stack[ply - 4].staticEval;
             }
             return true;
-        }() || curr.staticEval >= beta;
+        }();
 
         if (!kPvNode && !inCheck && !curr.excluded) {
             if (depth < kMaxDepth && parent->reduction >= 3 && parent->staticEval != kScoreNone
@@ -969,6 +969,8 @@ namespace stormphrax::search {
                 }
             }
         }
+
+        improving |= curr.staticEval >= beta;
 
         moveStack.failLowQuiets.clear();
         moveStack.failLowNoisies.clear();
