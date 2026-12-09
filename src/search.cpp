@@ -1078,7 +1078,9 @@ namespace stormphrax::search {
                 println("info depth {} currmove {} currmovenumber {}", depth, move, moveNumber);
             }
 
-            i32 extension{};
+            auto newDepth = depth - 1;
+
+                i32 extension{};
 
             if (!kRootNode && move == ttMove && !curr.excluded) {
                 if (depth >= 6 + curr.ttpv && ttEntry.depth >= depth - 5 && ttEntry.flag != TtFlag::kUpperBound
@@ -1112,6 +1114,7 @@ namespace stormphrax::search {
                                                 + ttMoveNoisy * tripleExtNoisyMargin()                 //
                                                 - tripleCorr;
                         extension = 1 + (score < sBeta - doubleMargin) + (score < sBeta - tripleMargin);
+                        depth += !kPvNode && extension >= 2;
                     } else if (!kPvNode && score >= beta) {
                         return !isDecisive(score) ? util::ilerp<1024>(score, beta, multicutFailFirmT()) : score;
                     } else if (ttEntry.score >= beta) {
@@ -1131,6 +1134,7 @@ namespace stormphrax::search {
             }
 
             cutnode |= extension < 0;
+            newDepth += extension;
 
             m_ttable.prefetch(pos.roughKeyAfter(move));
 
@@ -1143,8 +1147,6 @@ namespace stormphrax::search {
             if (newPos.isDrawn(ply, thread.keyHistory)) {
                 score = draw;
             } else {
-                auto newDepth = depth + extension - 1;
-
                 const auto lmrHistory = [&] {
                     if (noisy) {
                         return history;
