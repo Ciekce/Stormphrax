@@ -1230,7 +1230,10 @@ namespace stormphrax::search {
                 // unreduced zero-window search to check if this move can raise alpha
                 else if (!kPvNode || legalMoves > 1)
                 {
-                    const auto reduced = std::min(std::max(newDepth - (r > fdsReductionThreshold()), 1), newDepth);
+                    const auto reduced = std::min(
+                        std::max(newDepth - (r > fdsReductionThreshold()) - (newDepth >= 4 && r > 4608), 1),
+                        newDepth
+                    );
                     score = -search(
                         thread,
                         newPos,
