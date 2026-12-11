@@ -1055,7 +1055,7 @@ namespace stormphrax::search {
 
                 const auto seeThreshold =
                     noisy ? std::min(seePruningThresholdNoisy() * depth - history / seePruningNoisyHistDivisor(), 0)
-                          : seePruningThresholdQuiet() * lmrDepth * lmrDepth;
+                          : seePruningThresholdQuiet() * lmrDepth * lmrDepth - history / seePruningQuietHistDivisor();
 
                 if (quietOrLosing && !see::see(pos, move, seeThreshold)) {
                     continue;
@@ -1189,7 +1189,8 @@ namespace stormphrax::search {
                     curr.reduction = 0;
 
                     if (score > alpha) {
-                        const bool doDeeperSearch = score > bestScore + lmrDeeperBase() + lmrDeeperScale() * newDepth;
+                        const bool doDeeperSearch =
+                            reduced < newDepth && score > bestScore + lmrDeeperBase() + lmrDeeperScale() * newDepth;
                         const bool doShallowerSearch = score < bestScore + newDepth;
 
                         newDepth += doDeeperSearch - doShallowerSearch;
