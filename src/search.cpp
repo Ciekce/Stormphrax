@@ -1193,7 +1193,8 @@ namespace stormphrax::search {
                     curr.reduction = 0;
 
                     if (score > alpha) {
-                        const bool doDeeperSearch = score > bestScore + lmrDeeperBase() + lmrDeeperScale() * newDepth;
+                        const bool doDeeperSearch =
+                            reduced < newDepth && score > bestScore + lmrDeeperBase() + lmrDeeperScale() * newDepth;
                         const bool doShallowerSearch = score < bestScore + newDepth;
 
                         newDepth += doDeeperSearch - doShallowerSearch;
