@@ -1054,8 +1054,12 @@ namespace stormphrax::search {
                 }
 
                 const auto seeThreshold =
-                    noisy ? std::min(seePruningThresholdNoisy() * depth - history / seePruningNoisyHistDivisor(), 0)
-                          : seePruningThresholdQuiet() * lmrDepth * lmrDepth - history / seePruningQuietHistDivisor();
+                    noisy
+                        ? std::min(seePruningThresholdNoisy() * depth - history / seePruningNoisyHistDivisor(), 0)
+                        : std::min(
+                              seePruningThresholdQuiet() * lmrDepth * lmrDepth - history / seePruningQuietHistDivisor(),
+                              0
+                          );
 
                 if (quietOrLosing && !see::see(pos, move, seeThreshold)) {
                     continue;
