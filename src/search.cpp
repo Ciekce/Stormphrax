@@ -1037,7 +1037,7 @@ namespace stormphrax::search {
                         continue;
                     }
 
-                    if (lmrDepth <= 5 && history < quietHistPruningMargin() * depth + quietHistPruningOffset()) {
+                    if (lmrDepth <= 8 && history < quietHistPruningMargin() * depth + quietHistPruningOffset()) {
                         generator.skipQuiets();
                         continue;
                     }
