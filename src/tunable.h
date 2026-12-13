@@ -245,6 +245,7 @@ namespace stormphrax::tunable {
     SP_TUNABLE_PARAM(seePruningThresholdQuiet, -20, -80, -1, 12)
     SP_TUNABLE_PARAM(seePruningThresholdNoisy, -111, -120, -40, 20)
 
+    SP_TUNABLE_PARAM(seePruningQuietHistDivisor, 128, 32, 512, 32)
     SP_TUNABLE_PARAM(seePruningNoisyHistDivisor, 65, 12, 256, 10)
 
     SP_TUNABLE_PARAM(sBetaBaseMargin, 143, 32, 256, 12)
