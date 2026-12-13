@@ -845,6 +845,7 @@ namespace stormphrax::search {
                 if (complexity) {
                     margin += *complexity * rfpCorrplexityScale() / 262144;
                 }
+                margin -= 40 * (pos.bb(pos.stm()) & pos.threats()).empty();
                 return margin;
             };
 
