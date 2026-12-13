@@ -838,7 +838,7 @@ namespace stormphrax::search {
             }
 
             const auto rfpMargin = [&] {
-                i32 margin = 0;
+                i32 margin = 12;
                 margin += rfpLinearMargin() * depth;
                 margin += rfpQuadMargin() * depth * depth;
                 margin -= rfpImprovingMargin() * improving;
