@@ -1352,9 +1352,12 @@ namespace stormphrax::search {
         if (bestMove) {
             const auto historyDepth = depth + (!inCheck && curr.staticEval <= bestScore);
 
+            const auto bonusScale = static_cast<i32>(moveStack.failLowNoisies.size() + moveStack.failLowQuiets.size());
+            const auto scaleBonus = [&](i32 bonus) { return bonus * (256 + bonusScale) / 256; };
+
             if (!pos.isNoisy(bestMove)) {
                 const auto quietBonus =
-                    historyBonus(historyDepth, quietBonusDepthScale(), quietBonusOffset(), maxQuietBonus());
+                    scaleBonus(historyBonus(historyDepth, quietBonusDepthScale(), quietBonusOffset(), maxQuietBonus()));
 
                 thread.history.updateQuietScore(
                     thread.conthist,
@@ -1393,7 +1396,7 @@ namespace stormphrax::search {
             } else {
                 const auto captured = pos.captureTarget(bestMove);
                 const auto noisyBonus =
-                    historyBonus(historyDepth, noisyBonusDepthScale(), noisyBonusOffset(), maxNoisyBonus());
+                    scaleBonus(historyBonus(historyDepth, noisyBonusDepthScale(), noisyBonusOffset(), maxNoisyBonus()));
                 thread.history.updateNoisyScore(bestMove, captured, pos.threats(), noisyBonus);
 
                 const auto noisyPenalty = -historyBonus(
