@@ -916,7 +916,7 @@ namespace stormphrax::search {
                     if (verifScore >= beta) {
                         return verifScore;
                     }
-                } else if (depth >= 2 && score >= beta - 60) {
+                } else if (depth >= 2 && score >= beta - nmpNearMissThreshold()) {
                     --depth;
                 }
             }

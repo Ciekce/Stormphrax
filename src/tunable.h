@@ -216,6 +216,7 @@ namespace stormphrax::tunable {
     SP_TUNABLE_PARAM(nmpBetaBaseMargin, 213, 100, 400, 30)
     SP_TUNABLE_PARAM(nmpBetaMarginDepthScale, 1281, 128, 2560, 60)
     SP_TUNABLE_PARAM(nmpBetaImprovingMargin, 41, 10, 80, 6)
+    SP_TUNABLE_PARAM(nmpNearMissThreshold, 60, 10, 140, 24)
 
     SP_TUNABLE_PARAM(probcutMargin, 307, 150, 400, 40)
     SP_TUNABLE_PARAM(probcutImprovingMargin, 10, -250, 250, 40)
