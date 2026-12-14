@@ -1353,7 +1353,7 @@ namespace stormphrax::search {
             const auto historyDepth = depth + (!inCheck && curr.staticEval <= bestScore);
 
             const auto bonusScale = static_cast<i32>(moveStack.failLowNoisies.size() + moveStack.failLowQuiets.size());
-            const auto scaleBonus = [&](i32 bonus) { return bonus * (256 + bonusScale) / 256; };
+            const auto scaleBonus = [&](i32 bonus) { return kPvNode ? bonus : bonus * (256 + bonusScale) / 256; };
 
             if (!pos.isNoisy(bestMove)) {
                 const auto quietBonus =
