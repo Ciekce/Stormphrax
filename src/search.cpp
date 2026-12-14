@@ -845,7 +845,7 @@ namespace stormphrax::search {
                 if (complexity) {
                     margin += *complexity * rfpCorrplexityScale() / 262144;
                 }
-                return margin;
+                return std::max(margin, 0);
             };
 
             if (depth <= 12 && curr.staticEval - rfpMargin() >= beta) {
