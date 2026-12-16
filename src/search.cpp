@@ -1178,6 +1178,7 @@ namespace stormphrax::search {
                 r -= improving * lmrImprovingReductionScale();
                 r -= givesCheck * lmrCheckReductionScale();
                 r += cutnode * lmrCutnodeReductionScale();
+                r -= 512 * (cutnode && curr.ttpv);
                 r += (curr.ttpv && ttHit && ttEntry.score <= alpha) * lmrTtpvFailLowReductionScale();
                 r += alphaRaises * lmrAlphaRaiseReductionScale();
                 r += ttMoveNoisy * lmrTtMoveNoisyReductionScale();
