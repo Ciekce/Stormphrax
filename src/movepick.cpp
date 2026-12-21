@@ -247,6 +247,7 @@ namespace stormphrax {
 
             score += m_history.getButterfly(m_pos.stm(), threats, move) * movepickButterflyWeight();
             score += m_history.getPieceTo(threats, moving, move) * movepickPieceToWeight();
+            score += m_history.getKingRelative(threats, moving, m_pos.king(m_pos.stm()), move) * 768;
 
             score += getConthist(m_continuations, m_ply, moving, move, 1) * movepickCont1Weight();
             score += getConthist(m_continuations, m_ply, moving, move, 2) * movepickCont2Weight();

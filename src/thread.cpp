@@ -28,6 +28,7 @@ namespace stormphrax::search {
         stack[ply].move = kNullMove;
         stack[ply].moving = Pieces::kNone;
         stack[ply].captured = Pieces::kNone;
+        stack[ply].kingSq = Squares::kNone;
         stack[ply].quiet = true;
 
         stack[ply].threats = pos.threats();
@@ -51,6 +52,7 @@ namespace stormphrax::search {
         stack[ply].move = move;
         stack[ply].moving = moving;
         stack[ply].captured = pos.captureTarget(move);
+        stack[ply].kingSq = pos.king(pos.stm());
         stack[ply].quiet = !pos.isNoisy(move);
 
         stack[ply].threats = pos.threats();

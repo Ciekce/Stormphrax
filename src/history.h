@@ -101,6 +101,7 @@ namespace stormphrax {
         inline void clear() {
             std::memset(&m_butterfly, 0, sizeof(m_butterfly));
             std::memset(&m_pieceTo, 0, sizeof(m_pieceTo));
+            std::memset(&m_kingRelative, 0, sizeof(m_kingRelative));
             std::memset(&m_continuation, 0, sizeof(m_continuation));
             std::memset(&m_noisy, 0, sizeof(m_noisy));
         }
@@ -141,11 +142,12 @@ namespace stormphrax {
             return m_continuation[moving.idx()][to.idx()];
         }
 
-        inline void updateMainHistory(Bitboard threats, Piece moving, Move move, HistoryScore bonus) {
+        inline void updateMainHistory(Bitboard threats, Piece moving, Square kingSq, Move move, HistoryScore bonus) {
             using namespace tunable;
             butterflyEntry(moving.color(), threats, move)
                 .update(bonus * butterflyUpdateWeight() / 1024, maxButterflyHistory());
             pieceToEntry(threats, moving, move).update(bonus * pieceToUpdateWeight() / 1024, maxPieceToHistory());
+            kingRelativeEntry(threats, moving, kingSq, move).update(bonus, 16384);
         }
 
         inline void updateConthist(
@@ -181,10 +183,11 @@ namespace stormphrax {
             i32 ply,
             Bitboard threats,
             Piece moving,
+            Square kingSq,
             Move move,
             HistoryScore bonus
         ) {
-            updateMainHistory(threats, moving, move, bonus);
+            updateMainHistory(threats, moving, kingSq, move, bonus);
             updateConthist(continuations, ply, threats, moving, move, bonus);
         }
 
@@ -200,6 +203,10 @@ namespace stormphrax {
             return pieceToEntry(threats, moving, move);
         }
 
+        [[nodiscard]] inline i32 getKingRelative(Bitboard threats, Piece moving, Square kingSq, Move move) const {
+            return kingRelativeEntry(threats, moving, kingSq, move);
+        }
+
         [[nodiscard]] inline i32 getNoisy(Move move, Piece captured, Bitboard threats) const {
             return noisyEntry(move, captured, threats.hasSq(move.toSq()));
         }
@@ -209,6 +216,8 @@ namespace stormphrax {
         util::MultiArray<HistoryEntry, Colors::kCount, Squares::kCount, Squares::kCount, 2, 2> m_butterfly{};
         // [piece][to]
         util::MultiArray<HistoryEntry, Pieces::kCount, Squares::kCount, 2, 2> m_pieceTo{};
+        // [piece][to k-r file][to k-r rank][from attacked][to attacked]
+        util::MultiArray<HistoryEntry, Pieces::kCount, 15, 15, 2, 2> m_kingRelative{};
         // [prev piece][to][curr piece type][to]
         util::MultiArray<ContinuationSubtable, Pieces::kCount, Squares::kCount> m_continuation{};
 
@@ -248,12 +257,33 @@ namespace stormphrax {
             return m_pieceTo[moving.idx()][move.toSqIdx()][threats.hasSq(move.fromSq())][threats.hasSq(move.toSq())];
         }
 
+        [[nodiscard]] inline const HistoryEntry& kingRelativeEntry(
+            Bitboard threats,
+            Piece moving,
+            Square kingSq,
+            Move move
+        ) const {
+            const auto [file, rank] = kingRelativeFileRank(move.toSq(), kingSq);
+            return m_kingRelative[moving.idx()][file][rank][threats.hasSq(move.fromSq())][threats.hasSq(move.toSq())];
+        }
+
+        [[nodiscard]] inline HistoryEntry& kingRelativeEntry(Bitboard threats, Piece moving, Square kingSq, Move move) {
+            const auto [file, rank] = kingRelativeFileRank(move.toSq(), kingSq);
+            return m_kingRelative[moving.idx()][file][rank][threats.hasSq(move.fromSq())][threats.hasSq(move.toSq())];
+        }
+
         [[nodiscard]] inline const HistoryEntry& noisyEntry(Move move, Piece captured, bool defended) const {
             return m_noisy[move.fromSqIdx()][move.toSqIdx()][captured.idx()][defended];
         }
 
         [[nodiscard]] inline HistoryEntry& noisyEntry(Move move, Piece captured, bool defended) {
             return m_noisy[move.fromSqIdx()][move.toSqIdx()][captured.idx()][defended];
+        }
+
+        [[nodiscard]] static inline std::pair<usize, usize> kingRelativeFileRank(Square sq, Square kingSq) {
+            const usize file = sq.file() - kingSq.file() + 7;
+            const usize rank = sq.rank() - kingSq.rank() + 7;
+            return {file, rank};
         }
     };
 } // namespace stormphrax

@@ -84,6 +84,7 @@ namespace stormphrax::search {
         Move move;
         Piece moving;
         Piece captured;
+        Square kingSq;
         bool quiet;
 
         Move ttMove;

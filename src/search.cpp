@@ -694,6 +694,7 @@ namespace stormphrax::search {
                         ply,
                         pos.threats(),
                         pos.pieceOn(ttEntry.move.fromSq()),
+                        pos.king(pos.stm()),
                         ttEntry.move,
                         bonus
                     );
@@ -807,7 +808,7 @@ namespace stormphrax::search {
                 const auto parentGain = -parent->staticEval - curr.staticEval;
                 const auto bonus =
                     std::clamp(parentGain * evalPolicyScale(), evalPolicyMin(), evalPolicyMax()) + evalPolicyOffset();
-                thread.history.updateMainHistory(parent->threats, parent->moving, parent->move, bonus);
+                thread.history.updateMainHistory(parent->threats, parent->moving, parent->kingSq, parent->move, bonus);
             }
         }
 
@@ -1364,6 +1365,7 @@ namespace stormphrax::search {
                     ply,
                     pos.threats(),
                     pos.pieceOn(bestMove.fromSq()),
+                    pos.king(pos.stm()),
                     bestMove,
                     quietBonus
                 );
@@ -1377,6 +1379,7 @@ namespace stormphrax::search {
                         ply,
                         pos.threats(),
                         pos.pieceOn(prevQuiet.fromSq()),
+                        pos.king(pos.stm()),
                         prevQuiet,
                         quietPenalty
                     );
@@ -1432,6 +1435,7 @@ namespace stormphrax::search {
                 thread.history.updateMainHistory(
                     parent->threats,
                     parent->moving,
+                    parent->kingSq,
                     parent->move,
                     scaled * pcmMainUpdateWeight() / 1024
                 );
